@@ -48,7 +48,7 @@ const { category, label, color } = Astro.props;
   .filter-btn[data-category="software"]:hover,
   .filter-btn[data-category="software"].active {
     background-color: color-mix(in srgb, var(--color-software) 82%, var(--color-bg-dark));
-    color: #000;
+    color: var(--color-text);
   }
 
   .filter-btn[data-category="mechanical"] {
@@ -58,6 +58,16 @@ const { category, label, color } = Astro.props;
   .filter-btn[data-category="mechanical"]:hover,
   .filter-btn[data-category="mechanical"].active {
     background-color: color-mix(in srgb, var(--color-mechanical) 82%, var(--color-bg-dark));
+    color: var(--color-text);
+  }
+
+  .filter-btn[data-category="pcbs"] {
+    color: color-mix(in srgb, var(--color-pcbs) 90%, var(--color-bg-dark));
+  }
+
+  .filter-btn[data-category="pcbs"]:hover,
+  .filter-btn[data-category="pcbs"].active {
+    background-color: color-mix(in srgb, var(--color-pcbs) 82%, var(--color-bg-dark));
     color: var(--color-text);
   }
 

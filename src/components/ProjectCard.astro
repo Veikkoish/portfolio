@@ -5,19 +5,34 @@ import SkillTag from './SkillTag.astro';
 interface Props {
   title: string;
   description: string;
-  image: string;
+  image?: string;
+  images?: string[];
   category: Category[];
   skills: { name: string; category: Exclude<Category, 'all'> }[];
-  projectType: 'Academic Group Project' | 'Personal Project';
+  projectType: 'Academic Group Project' | 'Personal Project' | 'Team Lead & Contributor' | 'Solo Contribution';
   year: number | string;
   video?: string;
   inProgress?: boolean;
   slug: string;
 }
 
-const { title, description, image, category, skills, projectType, year, video, inProgress, slug } = Astro.props;
+const { title, description, image, images, category, skills, projectType, year, video, inProgress, slug } = Astro.props;
 const categoryString = category.join(',');
 const skillCategories = skills.map(s => s.category).join(',');
+
+type Slide = { type: 'video' | 'image'; src: string };
+const slides: Slide[] = [];
+if (video) slides.push({ type: 'video', src: video });
+if (images?.length) {
+  for (const src of images) slides.push({ type: 'image', src });
+} else if (image) {
+  slides.push({ type: 'image', src: image });
+}
+
+const hasMedia = slides.length > 0;
+const hasCarousel = slides.length > 1;
+const isHeyMac = slug === 'hey-mac';
+const isGen2 = slug === 'gen-2-low-voltage-system';
 ---
 
 <a
@@ -27,26 +42,95 @@ const skillCategories = skills.map(s => s.category).join(',');
   data-categories={categoryString}
   data-skill-categories={skillCategories}
 >
-  <div class="hidden md:block absolute top-6 right-6 text-base text-gray-400">
+  <div class="hidden md:block absolute top-6 right-6 text-base text-gray-400 z-10">
     {projectType} • {year}{inProgress ? ' (in progress)' : ''}
   </div>
-  <div class={`flex flex-col md:flex-row px-4 md:px-12 gap-4 md:gap-8 ${slug === 'hey-mac' ? 'py-4 md:py-8' : 'py-6 md:py-16'}`}>
-    <div class="w-full md:w-1/2 flex items-center justify-center">
-      {video ? (
-        <video
-          src={video}
-          muted
-          playsinline
-          preload="none"
-          class="max-w-full max-h-full object-contain video-transparent project-video"
-          data-video-src={video}
-        ></video>
-      ) : (
-        <img src={image} alt={title} class="max-w-full max-h-full object-contain rounded-2xl" />
-      )}
-    </div>
-    <div class="w-full md:w-1/2 flex flex-col justify-center gap-3 md:gap-4">
-      <h2 class="text-2xl md:text-4xl font-bold font-display">
+  <div class={`flex flex-col md:flex-row gap-4 md:gap-8 ${isGen2 ? 'pl-2 md:pl-6 pr-4 md:pr-12' : 'px-4 md:px-12'} ${isHeyMac ? 'pt-4 pb-3 md:pt-8 md:pb-5' : 'pt-6 pb-4 md:pt-16 md:pb-10'}`}>
+    {hasMedia && (
+      <div
+        class={`project-card-media relative w-full md:w-1/2 flex flex-col items-center justify-center ${hasCarousel ? 'cursor-default' : ''}`}
+        data-carousel={hasCarousel ? 'true' : undefined}
+      >
+        <div class="relative w-full flex items-center justify-center min-h-[180px] md:min-h-[280px] overflow-hidden">
+          {slides.map((slide, index) => (
+            <div
+              class={`carousel-slide absolute inset-0 flex items-center justify-center transition-opacity duration-300 ${index === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+              data-index={index}
+              aria-hidden={index !== 0}
+            >
+              {slide.type === 'video' ? (
+                <video
+                  src={slide.src}
+                  muted
+                  playsinline
+                  preload="none"
+                  class="max-w-full max-h-full object-contain video-transparent project-video"
+                  data-video-src={slide.src}
+                ></video>
+              ) : (
+                <img src={slide.src} alt={`${title} ${index + 1}`} class="max-w-full max-h-full object-contain rounded-2xl" />
+              )}
+            </div>
+          ))}
+          {/* Spacer so the relative container keeps height from the first slide */}
+          {slides[0].type === 'video' ? (
+            <video
+              src={slides[0].src}
+              muted
+              playsinline
+              preload="none"
+              class="invisible max-w-full max-h-full object-contain pointer-events-none"
+              aria-hidden="true"
+              tabindex="-1"
+            ></video>
+          ) : (
+            <img
+              src={slides[0].src}
+              alt=""
+              class="invisible max-w-full max-h-full object-contain rounded-2xl pointer-events-none"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+
+        {hasCarousel && (
+          <div class="flex items-center justify-center gap-4 mt-1.5">
+            <button
+              type="button"
+              class="carousel-btn carousel-prev text-gray-400 hover:text-gray-200 p-1"
+              aria-label="Previous image"
+              data-carousel-prev
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 md:w-6 md:h-6">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+            </button>
+            <div class="flex gap-1.5">
+              {slides.map((_, index) => (
+                <button
+                  type="button"
+                  class={`carousel-dot w-1.5 h-1.5 rounded-full transition-colors ${index === 0 ? 'bg-gray-300' : 'bg-gray-600'}`}
+                  aria-label={`Go to image ${index + 1}`}
+                  data-carousel-dot={index}
+                ></button>
+              ))}
+            </div>
+            <button
+              type="button"
+              class="carousel-btn carousel-next text-gray-400 hover:text-gray-200 p-1"
+              aria-label="Next image"
+              data-carousel-next
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 md:w-6 md:h-6">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        )}
+      </div>
+    )}
+    <div class={`w-full ${hasMedia ? 'md:w-1/2' : 'md:w-full md:max-w-3xl md:mx-auto'} flex flex-col justify-center gap-3 md:gap-4`}>
+      <h2 class={`${isGen2 ? 'text-xl md:text-3xl whitespace-nowrap' : 'text-2xl md:text-4xl'} font-bold font-display`}>
         {title}
       </h2>
       <p class="text-sm md:hidden text-gray-400">
@@ -97,6 +181,13 @@ const skillCategories = skills.map(s => s.category).join(',');
     display: none;
   }
 
+  .carousel-btn {
+    background: none;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+  }
+
   .video-transparent {
     background: transparent !important;
     mix-blend-mode: normal;
@@ -110,35 +201,95 @@ const skillCategories = skills.map(s => s.category).join(',');
 <script>
   document.addEventListener('DOMContentLoaded', () => {
     const videos = document.querySelectorAll('.project-video');
-    
+
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          const video = entry.target;
+          const video = entry.target as HTMLVideoElement;
           if (!video.hasAttribute('data-played')) {
             video.setAttribute('data-played', 'true');
             video.play().then(() => {
-              // Pause immediately and wait 1s before starting playback
               video.pause();
               video.currentTime = 0;
               setTimeout(() => {
-                video.play().catch(() => {
-                  // Ignore play errors
-                });
+                video.play().catch(() => {});
               }, 1000);
-            }).catch(() => {
-              // Ignore play errors (e.g., if user hasn't interacted with page)
-            });
+            }).catch(() => {});
           }
         }
       });
     }, {
-      threshold: 0.5 // Trigger when 50% of video is visible
+      threshold: 0.5
     });
-    
+
     videos.forEach((video) => {
       observer.observe(video);
     });
+
+    document.querySelectorAll('[data-carousel="true"]').forEach((media) => {
+      const root = media as HTMLElement;
+      const slides = Array.from(root.querySelectorAll('.carousel-slide')) as HTMLElement[];
+      const dots = Array.from(root.querySelectorAll('[data-carousel-dot]')) as HTMLElement[];
+      if (slides.length < 2) return;
+
+      let index = 0;
+
+      const show = (next: number) => {
+        index = (next + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          const active = i === index;
+          slide.classList.toggle('opacity-100', active);
+          slide.classList.toggle('opacity-0', !active);
+          slide.classList.toggle('pointer-events-none', !active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('bg-gray-300', i === index);
+          dot.classList.toggle('bg-gray-600', i !== index);
+        });
+
+        // Pause non-visible videos; play visible ones if already triggered
+        slides.forEach((slide, i) => {
+          const video = slide.querySelector('video') as HTMLVideoElement | null;
+          if (!video) return;
+          if (i === index) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+      };
+
+      const stopNav = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+      };
+
+      root.querySelector('[data-carousel-prev]')?.addEventListener('click', (e) => {
+        stopNav(e);
+        show(index - 1);
+      });
+
+      root.querySelector('[data-carousel-next]')?.addEventListener('click', (e) => {
+        stopNav(e);
+        show(index + 1);
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', (e) => {
+          stopNav(e);
+          const target = Number(dot.getAttribute('data-carousel-dot'));
+          if (!Number.isNaN(target)) show(target);
+        });
+      });
+
+      // Clicking the media advances; controls already stopPropagation
+      root.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement;
+        if (target.closest('.carousel-btn, [data-carousel-dot]')) return;
+        stopNav(e);
+        show(index + 1);
+      });
+    });
   });
 </script>
-

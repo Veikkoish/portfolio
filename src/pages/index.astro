@@ -48,7 +48,53 @@ import { projects, publicPath } from '../config/projects';
               <a href="https://www.linkedin.com/in/veikko-kurki-041b3b222/" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 transition-colors">
                 LinkedIn
               </a>
+              <span>•</span>
+              <a href={publicPath('Veikko_Kurki_Resume.pdf')} target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 transition-colors">
+                Resume
+              </a>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section class="pb-10 md:pb-14">
+      <div class="max-w-3xl mx-auto space-y-3">
+        <div class="blur-glass relative z-10 inline-block px-4 py-1/2">
+          <h2 class="text-xl md:text-2xl font-bold font-display">Experience</h2>
+        </div>
+        <div class="blur-glass px-4 py-3 space-y-2.5 text-sm md:text-base text-gray-300">
+          <div class="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline">
+            <span class="font-display text-base md:text-lg text-gray-100">Tesla Inc.</span>
+            <span class="text-gray-400">Software Engineer Intern</span>
+            <span class="text-right text-gray-400 whitespace-nowrap">May 2026 – August 2026</span>
+            <span></span>
+            <span></span>
+            <span class="text-right text-gray-400">Sparks, NV</span>
+          </div>
+
+          <div class="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline">
+            <span class="font-display text-base md:text-lg text-gray-100">NYU Formula SAE</span>
+            <span class="text-gray-400">Electrical Systems Director</span>
+            <span class="text-right text-gray-400 whitespace-nowrap">April 2026 – Present</span>
+            <span></span>
+            <span class="text-gray-400">Embedded Systems Co-Lead</span>
+            <span class="text-right text-gray-400 whitespace-nowrap">January 2026 – April 2026</span>
+            <span></span>
+            <span class="text-gray-400">Embedded Systems Engineer</span>
+            <span class="text-right text-gray-400 whitespace-nowrap">September 2025 – January 2026</span>
+            <span></span>
+            <span></span>
+          </div>
+
+          <div class="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline">
+            <span class="font-display text-base md:text-lg text-gray-100">Omniframe, Inc</span>
+            <span class="text-gray-400">Founder</span>
+            <span class="text-right text-gray-400 whitespace-nowrap">September 2023 – April 2025</span>
+            <span></span>
+            <span></span>
+            <span class="text-right text-gray-400">New York, NY</span>
           </div>
         </div>
       </div>
@@ -56,9 +102,10 @@ import { projects, publicPath } from '../config/projects';
 
     <!-- Projects Section -->
     <section class="pt-4 pb-20">
-      <div class="grid grid-cols-2 md:flex md:flex-wrap justify-center gap-2 md:gap-4 mb-8 md:mb-16 px-2 max-w-xs md:max-w-none mx-auto">
+      <div class="grid grid-cols-2 md:flex md:flex-wrap justify-center gap-2 md:gap-4 mb-8 md:mb-16 px-2 max-w-sm md:max-w-none mx-auto">
         <FilterButton category="all" label="All" />
-        <FilterButton category="hardware" label="Hardware" />
+        <FilterButton category="hardware" label="Electrical Systems" />
+        <FilterButton category="pcbs" label="PCBs" />
         <FilterButton category="software" label="Software" />
         <FilterButton category="mechanical" label="Mechanical" />
       </div>
@@ -70,6 +117,7 @@ import { projects, publicPath } from '../config/projects';
                   title={project.title}
                   description={project.description}
                   image={project.image}
+                  images={project.images}
                   category={project.category}
                   skills={project.skills}
                   projectType={project.projectType}
@@ -103,26 +151,12 @@ import { projects, publicPath } from '../config/projects';
           filterButtons.forEach((btn) => btn.classList.remove('active'));
           button.classList.add('active');
 
-          // Create array of cards with their match counts
-          const cardsArray = Array.from(projectCards).map((card) => {
-            const categories = card.getAttribute('data-categories')?.split(',') || [];
-            const skillCategories = card.getAttribute('data-skill-categories')?.split(',') || [];
-            
-            // Count how many skills match this category
-            const matchCount = category === 'all' ? 0 : skillCategories.filter(s => s === category).length;
-            
-            return {
-              element: card,
-              categories,
-              matchCount,
-              shouldShow: category === 'all' || categories.includes(category)
-            };
-          });
+          // Preserve projects.ts order (chronological); only show/hide by category
+          const cardsArray = Array.from(projectCards).map((card) => ({
+            element: card,
+            shouldShow: category === 'all' || (card.getAttribute('data-categories')?.split(',') || []).includes(category ?? ''),
+          }));
 
-          // Sort by match count (descending) - only matters for non-"all" filters
-          cardsArray.sort((a, b) => b.matchCount - a.matchCount);
-
-          // Re-append cards in sorted order and show/hide
           cardsArray.forEach(({ element, shouldShow }) => {
             if (shouldShow) {
               element.classList.remove('hidden');

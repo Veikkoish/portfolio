@@ -11,6 +11,7 @@ import HeyMacPage from '../components/projects/HeyMacPage.astro';
 import VerifyPage from '../components/projects/VerifyPage.astro';
 import DaylightPage from '../components/projects/DaylightPage.astro';
 import GoKartPage from '../components/projects/GoKartPage.astro';
+import MinimalProjectPage from '../components/projects/MinimalProjectPage.astro';
 
 export async function getStaticPaths() {
   return projects.map((project) => ({
@@ -33,7 +34,7 @@ const pageComponents: Record<string, any> = {
   'go-kart-v2': GoKartPage,
 };
 
-const PageComponent = pageComponents[project.slug];
+const PageComponent = pageComponents[project.slug] ?? MinimalProjectPage;
 ---
 
 <Layout title={project.title}>

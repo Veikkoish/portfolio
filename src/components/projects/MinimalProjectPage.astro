@@ -1,0 +1,88 @@
+---
+import type { Project } from '../../config/projects';
+import ProjectHeader from '../shared/ProjectHeader.astro';
+import ProjectMenu from '../shared/ProjectMenu.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import BackButton from '../shared/BackButton.astro';
+import BlurCard from '../shared/BlurCard.astro';
+import SkillTag from '../SkillTag.astro';
+import ImageGrid from '../shared/ImageGrid.astro';
+import CaptionCarousel from '../shared/CaptionCarousel.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const overviewSections = project.overview?.length
+  ? project.overview
+  : [{ description: project.description }];
+const assembly = project.assembly ?? [];
+const gallery = project.gallery ?? [];
+const sections = [
+  'overview',
+  'technology',
+  ...(assembly.length > 0 ? (['process'] as const) : []),
+  ...(gallery.length > 0 ? (['gallery'] as const) : []),
+] as ('overview' | 'technology' | 'process' | 'gallery')[];
+---
+
+<main class="container mx-auto px-4 md:px-8 py-8 md:py-12">
+  <ProjectHeader title={project.title} year={project.year} inProgress={project.inProgress} />
+  <ProjectMenu sections={sections} />
+
+  <div class="max-w-6xl mx-auto space-y-16 md:space-y-24">
+    <section id="overview" class="section-content scroll-mt-32">
+      <SectionHeading blur>Overview</SectionHeading>
+      <div class="space-y-10 md:space-y-16">
+        {overviewSections.map((section) => (
+          section.image ? (
+            <div class={`flex flex-col md:flex-row gap-6 md:gap-12 items-center ${section.imagePosition === 'right' ? 'md:flex-row-reverse' : ''}`}>
+              <div class="w-full md:w-1/2">
+                <img src={section.image} alt={project.title} class="rounded-2xl w-full" />
+              </div>
+              <div class="w-full md:w-1/2">
+                <BlurCard class="p-4">
+                  <p class="text-base md:text-lg text-gray-300 leading-relaxed whitespace-pre-line text-justify">
+                    {section.description}
+                  </p>
+                </BlurCard>
+              </div>
+            </div>
+          ) : (
+            <BlurCard class="p-4">
+              <p class="text-base md:text-lg text-gray-300 leading-relaxed whitespace-pre-line text-justify">
+                {section.description}
+              </p>
+            </BlurCard>
+          )
+        ))}
+      </div>
+    </section>
+
+    <section id="technology" class="section-content scroll-mt-32">
+      <SectionHeading blur>Technology</SectionHeading>
+      <div class="flex flex-wrap gap-3">
+        {project.skills.map((skill) => (
+          <SkillTag name={skill.name} category={skill.category} />
+        ))}
+      </div>
+    </section>
+
+    {assembly.length > 0 && (
+      <section id="process" class="section-content scroll-mt-32">
+        <SectionHeading blur>Assembly Process</SectionHeading>
+        <CaptionCarousel slides={assembly} id={`${project.slug}-assembly`} />
+      </section>
+    )}
+
+    {gallery.length > 0 && (
+      <section id="gallery" class="section-content scroll-mt-32">
+        <SectionHeading blur>Gallery</SectionHeading>
+        <ImageGrid images={gallery} cols={2} />
+      </section>
+    )}
+  </div>
+
+  <BackButton />
+</main>

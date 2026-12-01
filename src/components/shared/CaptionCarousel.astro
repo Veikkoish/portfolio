@@ -1,0 +1,129 @@
+---
+interface Slide {
+  src: string;
+  alt?: string;
+  caption?: string;
+}
+
+interface Props {
+  slides: Slide[];
+  id?: string;
+}
+
+const { slides, id = 'caption-carousel' } = Astro.props;
+---
+
+{slides.length > 0 && (
+  <div class="caption-carousel w-full max-w-xl mx-auto" data-caption-carousel={id}>
+    <div class="relative w-full overflow-hidden rounded-2xl">
+      {slides.map((slide, index) => (
+        <div
+          class={`carousel-slide ${index === 0 ? 'relative opacity-100' : 'absolute inset-0 opacity-0 pointer-events-none'} transition-opacity duration-300`}
+          data-index={index}
+          data-caption={slide.caption || ''}
+          aria-hidden={index !== 0}
+        >
+          <img
+            src={slide.src}
+            alt={slide.alt || ''}
+            class="w-full rounded-2xl"
+          />
+        </div>
+      ))}
+    </div>
+
+    {slides.length > 1 && (
+      <div class="flex items-center justify-center gap-4 mt-3">
+        <button
+          type="button"
+          class="carousel-btn text-gray-400 hover:text-gray-200 p-1"
+          aria-label="Previous image"
+          data-carousel-prev
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 md:w-6 md:h-6">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <div class="flex gap-1.5">
+          {slides.map((_, index) => (
+            <button
+              type="button"
+              class={`carousel-dot w-1.5 h-1.5 rounded-full transition-colors ${index === 0 ? 'bg-gray-300' : 'bg-gray-600'}`}
+              aria-label={`Go to image ${index + 1}`}
+              data-carousel-dot={index}
+            ></button>
+          ))}
+        </div>
+        <button
+          type="button"
+          class="carousel-btn text-gray-400 hover:text-gray-200 p-1"
+          aria-label="Next image"
+          data-carousel-next
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 md:w-6 md:h-6">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    )}
+
+    <p
+      class="mt-3 text-sm md:text-base text-gray-400 text-center min-h-[3rem] leading-relaxed"
+      data-carousel-caption
+    >
+      {slides[0]?.caption || ''}
+    </p>
+  </div>
+)}
+
+<style>
+  .carousel-btn {
+    background: none;
+    border: none;
+    box-shadow: none;
+    cursor: pointer;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-caption-carousel]').forEach((rootEl) => {
+      const root = rootEl as HTMLElement;
+      const slides = Array.from(root.querySelectorAll('.carousel-slide')) as HTMLElement[];
+      const dots = Array.from(root.querySelectorAll('[data-carousel-dot]')) as HTMLElement[];
+      const caption = root.querySelector('[data-carousel-caption]') as HTMLElement | null;
+      if (slides.length < 2) return;
+
+      const captions = slides.map((slide) => slide.getAttribute('data-caption') || '');
+      let index = 0;
+
+      const show = (next: number) => {
+        index = (next + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          const active = i === index;
+          slide.classList.toggle('opacity-100', active);
+          slide.classList.toggle('opacity-0', !active);
+          slide.classList.toggle('pointer-events-none', !active);
+          slide.classList.toggle('relative', active);
+          slide.classList.toggle('absolute', !active);
+          slide.classList.toggle('inset-0', !active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('bg-gray-300', i === index);
+          dot.classList.toggle('bg-gray-600', i !== index);
+        });
+        if (caption) caption.textContent = captions[index] || '';
+      };
+
+      root.querySelector('[data-carousel-prev]')?.addEventListener('click', () => show(index - 1));
+      root.querySelector('[data-carousel-next]')?.addEventListener('click', () => show(index + 1));
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const target = Number(dot.getAttribute('data-carousel-dot'));
+          if (!Number.isNaN(target)) show(target);
+        });
+      });
+    });
+  });
+</script>

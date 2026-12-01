@@ -17,6 +17,7 @@ const PROJECT_FOLDERS = [
   'Sunwhisper',
   'Vitrail',
   'Verify',
+  'PCU',
 ];
 
 async function isDirectory(path) {
