@@ -17,6 +17,13 @@ const { project } = Astro.props;
 const overviewSections = project.overview?.length
   ? project.overview
   : [{ description: project.description }];
+const scaleStyle = project.imageScale ? `width: ${project.imageScale * 100}%; margin: 0 auto;` : undefined;
+let galleryCursor = 0;
+const galleryRows = project.galleryRows?.map((row) => {
+  const images = (project.gallery ?? []).slice(galleryCursor, galleryCursor + row.count);
+  galleryCursor += row.count;
+  return { cols: row.cols, justified: row.justified, images };
+});
 const assembly = project.assembly ?? [];
 const gallery = project.gallery ?? [];
 const sections = [
@@ -39,7 +46,7 @@ const sections = [
           section.image ? (
             <div class={`flex flex-col md:flex-row gap-6 md:gap-12 items-center ${section.imagePosition === 'right' ? 'md:flex-row-reverse' : ''}`}>
               <div class="w-full md:w-1/2">
-                <img src={section.image} alt={project.title} class="rounded-2xl w-full" />
+                <img src={section.image} alt={project.title} class="rounded-2xl w-full" style={scaleStyle} />
               </div>
               <div class="w-full md:w-1/2">
                 <BlurCard class="p-4">
@@ -77,12 +84,44 @@ const sections = [
     )}
 
     {gallery.length > 0 && (
-      <section id="gallery" class="section-content scroll-mt-32">
+      <section id="gallery" class={`section-content scroll-mt-32 ${assembly.length === 0 ? '!mt-8 md:!mt-12' : ''}`}>
         <SectionHeading blur>Gallery</SectionHeading>
-        <ImageGrid images={gallery} cols={2} />
+        {galleryRows ? (
+          <div class="space-y-6 md:space-y-8">
+            {galleryRows.map((row) => (
+              <div class={`gallery-row gap-4 md:gap-5 ${row.justified ? 'justified flex flex-col' : 'grid grid-cols-1'}`} style={`--cols: ${row.cols}`}>
+                {row.images.map((img) => (
+                  <figure class="space-y-2" style={row.justified && img.ratio ? `--ratio: ${img.ratio}` : undefined}>
+                    <img src={img.src} alt={img.alt || ''} class="rounded-2xl w-full" />
+                    {img.caption && <figcaption class="text-xs md:text-sm text-gray-400 text-center">{img.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <ImageGrid images={gallery} cols={2} imageStyle={scaleStyle} />
+        )}
       </section>
     )}
   </div>
 
   <BackButton />
 </main>
+
+<style>
+  @media (min-width: 768px) {
+    .gallery-row {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+    /* Justified row: widths proportional to aspect ratio, so every photo ends up the same height, uncropped */
+    .gallery-row.justified {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+    .gallery-row.justified > figure {
+      flex: var(--ratio, 1) 1 0;
+      min-width: 0;
+    }
+  }
+</style>

@@ -8,13 +8,14 @@ interface Slide {
 interface Props {
   slides: Slide[];
   id?: string;
+  maxWidth?: string;
 }
 
-const { slides, id = 'caption-carousel' } = Astro.props;
+const { slides, id = 'caption-carousel', maxWidth } = Astro.props;
 ---
 
 {slides.length > 0 && (
-  <div class="caption-carousel w-full max-w-xl mx-auto" data-caption-carousel={id}>
+  <div class="caption-carousel w-full max-w-xl mx-auto" data-caption-carousel={id} style={maxWidth ? `max-width: ${maxWidth};` : undefined}>
     <div class="relative w-full overflow-hidden rounded-2xl">
       {slides.map((slide, index) => (
         <div

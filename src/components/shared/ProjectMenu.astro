@@ -1,6 +1,6 @@
 ---
 interface Props {
-  sections: ('overview' | 'technology' | 'process' | 'gallery')[];
+  sections: ('overview' | 'technology' | 'process' | 'gallery' | 'boards' | 'course' | 'harness' | 'firmware')[];
 }
 
 const { sections } = Astro.props;
@@ -10,6 +10,10 @@ const labels: Record<string, string> = {
   technology: 'Technology',
   process: 'Process',
   gallery: 'Gallery',
+  boards: 'Boards',
+  course: 'PCB Course',
+  harness: 'Harness',
+  firmware: 'Firmware',
 };
 ---
 

@@ -15,6 +15,7 @@ pnpm-debug.log*
 
 # environment variables
 .env
+.env.local
 .env.production
 
 # macOS-specific files
@@ -23,5 +24,16 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
+# editor / agent tooling
+.claude/
+.cursor/
+
 notes.md
 tests/
+# source video originals (ship MP4/WebM only)
+*.mov
+*.MOV
+
+# scratch / experiments
+design-concepts/
+demos/

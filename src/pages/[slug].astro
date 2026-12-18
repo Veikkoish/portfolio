@@ -11,6 +11,7 @@ import HeyMacPage from '../components/projects/HeyMacPage.astro';
 import VerifyPage from '../components/projects/VerifyPage.astro';
 import DaylightPage from '../components/projects/DaylightPage.astro';
 import GoKartPage from '../components/projects/GoKartPage.astro';
+import Gen2Page from '../components/projects/Gen2Page.astro';
 import MinimalProjectPage from '../components/projects/MinimalProjectPage.astro';
 
 export async function getStaticPaths() {
@@ -32,12 +33,18 @@ const pageComponents: Record<string, any> = {
   'verify': VerifyPage,
   'daylight': DaylightPage,
   'go-kart-v2': GoKartPage,
+  'gen-2-low-voltage-system': Gen2Page,
 };
 
 const PageComponent = pageComponents[project.slug] ?? MinimalProjectPage;
 ---
 
-<Layout title={project.title}>
+<Layout
+  title={`${project.title} – Veikko Kurki`}
+  description={project.description}
+  image={project.image}
+  type="article"
+>
   <PageComponent project={project} />
 </Layout>
 

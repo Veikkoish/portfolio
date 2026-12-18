@@ -1,0 +1,275 @@
+---
+import type { Project } from '../../config/projects';
+import { publicPath } from '../../config/projects';
+import ProjectHeader from '../shared/ProjectHeader.astro';
+import ProjectMenu from '../shared/ProjectMenu.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import BackButton from '../shared/BackButton.astro';
+import BlurCard from '../shared/BlurCard.astro';
+import SkillTag from '../SkillTag.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const overviewSections = project.overview?.length
+  ? project.overview
+  : [{ description: project.description }];
+
+const boards = [
+  {
+    title: 'Proteus PCB',
+    slug: 'proteus-pcb',
+    image: publicPath('Proteus PCB/cover.webp'),
+  },
+  {
+    title: 'Comms PCB',
+    slug: 'comms-pcb',
+    image: publicPath('Comms PCB/cover.webp'),
+  },
+  {
+    title: 'Dash PCB',
+    slug: 'dash-pcb',
+    image: publicPath('Dash PCB/cover.webp'),
+  },
+  {
+    title: 'Steering Wheel PCB',
+    slug: 'steering-wheel-pcb',
+    image: publicPath('Steering Wheel PCB/cover.webp'),
+  },
+  {
+    title: 'STM Core PCB',
+    slug: 'stm-core-pcb',
+    image: publicPath('STM Core PCB/front.webp'),
+  },
+  {
+    title: 'Dev-Test PCB',
+    slug: 'dev-test-pcb',
+    image: publicPath('Dev Test/cover.webp'),
+  },
+];
+
+const harnessImages = [
+  {
+    src: publicPath('Gen 2/harness-full.webp'),
+    alt: 'Gen 2 full-vehicle harness render',
+  },
+  {
+    src: publicPath('Gen 2/harness-front.webp'),
+    alt: 'Gen 2 cockpit and LV harness render',
+  },
+];
+
+const harnessDiagrams = [
+  {
+    src: publicPath('Gen 2/harness-schematic.webp'),
+    alt: 'Gen 2 LV harness schematic in harness.design',
+    caption: 'Schematic',
+    ratio: 2110 / 1390,
+  },
+  {
+    src: publicPath('Gen 2/harness-layout.webp'),
+    alt: 'Gen 2 LV harness physical layout in harness.design',
+    caption: 'Layout',
+    ratio: 1176 / 1588,
+  },
+];
+
+const courseUrl = 'https://nyu-formula-sae-electronics.github.io/PCB-Course/';
+const orgUrl = 'https://github.com/NYU-Formula-SAE-Electronics';
+---
+
+<main class="container mx-auto px-4 md:px-8 py-8 md:py-12">
+  <ProjectHeader title={project.title} year={project.year} inProgress={project.inProgress} />
+  <ProjectMenu sections={['overview', 'boards', 'firmware', 'course', 'harness', 'technology']} />
+
+  <div class="max-w-6xl mx-auto space-y-16 md:space-y-24">
+    <section id="overview" class="section-content scroll-mt-32">
+      <SectionHeading blur>Overview</SectionHeading>
+      <div class="space-y-10 md:space-y-16">
+        {overviewSections.map((section) => (
+          section.image ? (
+            <div class={`flex flex-col md:flex-row gap-6 md:gap-12 items-center ${section.imagePosition === 'right' ? 'md:flex-row-reverse' : ''}`}>
+              <div class="w-full md:w-1/2">
+                <img src={section.image} alt={project.title} class="rounded-2xl w-full" />
+              </div>
+              <div class="w-full md:w-1/2">
+                <BlurCard class="p-4">
+                  <p class="text-base md:text-lg text-gray-300 leading-relaxed whitespace-pre-line text-justify">
+                    {section.description}
+                  </p>
+                </BlurCard>
+              </div>
+            </div>
+          ) : (
+            <BlurCard class="p-4">
+              <p class="text-base md:text-lg text-gray-300 leading-relaxed whitespace-pre-line text-justify">
+                {section.description}
+              </p>
+            </BlurCard>
+          )
+        ))}
+      </div>
+    </section>
+
+    <section id="boards" class="section-content scroll-mt-32">
+      <SectionHeading blur>Boards</SectionHeading>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+        {boards.map((board) => (
+          <a href={`${base}/${board.slug}`} class="board-card group">
+            <img src={board.image} alt={board.title} class="rounded-xl w-full aspect-square object-cover bg-white/5" />
+            <span class="board-title">{board.title}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section id="firmware" class="section-content scroll-mt-32">
+      <SectionHeading blur>Firmware</SectionHeading>
+      <BlurCard class="p-4 md:p-5 space-y-4">
+        <p class="text-base md:text-lg text-gray-300 leading-relaxed">
+          Board firmwares share a common STM32G474 stack: a vendored
+          {' '}<code class="fw-code">g4-core</code> CMake target (HAL, CMSIS, USB, CAN helpers) pinned as a submodule in each board repo, with board-specific config and app code on top. The pattern lives in the
+          {' '}<a href={orgUrl} target="_blank" rel="noopener noreferrer" class="course-link">NYU Formula SAE Electronics</a>
+          {' '}GitHub org under
+          {' '}<code class="fw-code">g4-core</code>,
+          {' '}<code class="fw-code">g4-template</code>, and the per-board
+          {' '}<code class="fw-code">*-fw</code> repos.
+        </p>
+        <p class="text-base md:text-lg text-gray-300 leading-relaxed">
+          A CAN bootloader ties the car together for updates: plug into the dash USB-C port and the Dash PCB bridges host serial to the vehicle CAN network, so any board on the bus can be flashed without opening the car or reaching each MCU over USB.
+        </p>
+      </BlurCard>
+    </section>
+
+    <section id="course" class="section-content scroll-mt-32">
+      <SectionHeading blur>PCB Course</SectionHeading>
+      <BlurCard class="p-4 md:p-5">
+        <p class="text-base md:text-lg text-gray-300 leading-relaxed">
+          I created a PCB Learning course to onboard new members to the electrical team with near industry-level PCB design practice: schematic and layout conventions, shared libraries, Git review gates, fab files, assembly, and bring-up. The members build a personal development board on our STM32 stack they can keep building firmware on.
+          {' '}
+          <a href={courseUrl} target="_blank" rel="noopener noreferrer" class="course-link">
+            See the course ↗
+          </a>
+        </p>
+      </BlurCard>
+    </section>
+
+    <section id="harness" class="section-content scroll-mt-32">
+      <SectionHeading blur>Harness</SectionHeading>
+      <p class="text-base md:text-lg text-gray-400 mb-6 md:mb-8 max-w-3xl">
+        Full-vehicle LV harness and packaging for Gen 2: steering, dash, ECUs, and sensors routed as one system. Renders of almost full system assembly:
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+        {harnessImages.map((img) => (
+          <img src={img.src} alt={img.alt} class="rounded-2xl w-full harness-img" />
+        ))}
+      </div>
+      <p class="text-base md:text-lg text-gray-400 mt-10 md:mt-12 mb-6 md:mb-8 max-w-3xl">
+        Schematic and physical layout in
+        {' '}<a href="https://harness.design" target="_blank" rel="noopener noreferrer" class="course-link">harness.design</a>:
+      </p>
+      <div class="harness-diagrams gap-4 md:gap-5">
+        {harnessDiagrams.map((img) => (
+          <figure class="space-y-2" style={`--ratio: ${img.ratio}`}>
+            <img src={img.src} alt={img.alt} class="rounded-2xl w-full harness-img" />
+            <figcaption class="text-xs md:text-sm text-gray-400 text-center">{img.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section id="technology" class="section-content scroll-mt-32">
+      <SectionHeading blur>Technology</SectionHeading>
+      <div class="flex flex-wrap gap-3">
+        {project.skills.map((skill) => (
+          <SkillTag name={skill.name} category={skill.category} />
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <BackButton />
+</main>
+
+<style>
+  .board-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .board-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .board-title {
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: rgb(209 213 219);
+    text-align: center;
+    text-decoration: underline;
+    text-decoration-color: rgba(156, 163, 175, 0.45);
+    text-underline-offset: 0.2em;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+  }
+
+  @media (min-width: 768px) {
+    .board-title {
+      font-size: 0.875rem;
+    }
+  }
+
+  .board-card:hover .board-title {
+    color: white;
+    text-decoration-color: rgba(255, 255, 255, 0.7);
+  }
+
+  .course-link {
+    color: rgb(229 231 235);
+    text-decoration: underline;
+    text-decoration-color: rgba(156, 163, 175, 0.55);
+    text-underline-offset: 0.18em;
+    white-space: nowrap;
+  }
+
+  .course-link:hover {
+    color: white;
+    text-decoration-color: rgba(255, 255, 255, 0.8);
+  }
+
+  .harness-img {
+    background-color: #1a1a1a;
+  }
+
+  .harness-diagrams {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 768px) {
+    .harness-diagrams {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+
+    .harness-diagrams > figure {
+      flex: var(--ratio, 1) 1 0;
+      min-width: 0;
+    }
+  }
+
+  .fw-code {
+    font-size: 0.92em;
+    color: rgb(229 231 235);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.35rem;
+    padding: 0.05em 0.35em;
+  }
+</style>

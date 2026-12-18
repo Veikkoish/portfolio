@@ -4,19 +4,69 @@ import BackgroundCanvas from '../components/BackgroundCanvas.astro';
 
 interface Props {
   title: string;
+  description?: string;
+  image?: string; // path incl. base (e.g. from publicPath); defaults to the site share image
+  type?: 'website' | 'article';
 }
 
-const { title } = Astro.props;
+const SITE_NAME = 'Veikko Kurki';
+const DEFAULT_DESCRIPTION =
+  'Veikko Kurki is a hardware and software engineer: custom PCBs, embedded firmware, cloud systems and mechanical design. Browse his projects.';
+
+const { title, description = DEFAULT_DESCRIPTION, image, type = 'website' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(image ?? `${base}/og-image.jpg`, Astro.site).href;
+const isHome = Astro.url.pathname.replace(/\/$/, '') === base;
+
+// Umami analytics. Paste your website ID from cloud.umami.is; leave empty to disable.
+const UMAMI_WEBSITE_ID = '6198960d-6823-46be-80e4-4c7d63d4dc37';
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE_NAME,
+  jobTitle: 'Hardware & Software Engineer',
+  url: new URL(`${base}/`, Astro.site).href,
+  image: new URL(`${base}/headshot.webp`, Astro.site).href,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'New York University' },
+  sameAs: ['https://www.linkedin.com/in/veikko-kurki-041b3b222/'],
+};
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content="Personal portfolio of engineering projects" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE_NAME} />
+    <meta name="theme-color" content="#161514" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+    <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {
+      import.meta.env.PROD && UMAMI_WEBSITE_ID && (
+        <script is:inline defer src="https://cloud.umami.is/script.js" data-website-id={UMAMI_WEBSITE_ID} />
+      )
+    }
+
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
   </head>
   <body class="min-h-screen">
     <BackgroundCanvas />

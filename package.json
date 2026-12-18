@@ -4,12 +4,13 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/prune-dist.js",
     "preview": "astro preview",
     "astro": "astro",
     "convert-images": "node scripts/convert-to-webp.js"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.1.17",
     "astro": "^5.15.7",
     "tailwindcss": "^4.1.17"

@@ -3,106 +3,69 @@ import Layout from '../layouts/Layout.astro';
 import FilterButton from '../components/FilterButton.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { projects, publicPath } from '../config/projects';
+
+
+// Per-filter card order (slugs listed first, in this order; everything else keeps projects.ts order)
+const filterOrder: Record<string, string[]> = {
+  software: [
+    'editday-app',
+    'telemetry-dashboard',
+    'hey-mac',
+    'verify',
+    'gen-2-low-voltage-system',
+    'omniframe',
+    'robochess',
+    'memory-player',
+  ],
+};
 ---
 
-<Layout title="Portfolio">
-  <main class="container mx-auto px-4 md:px-8">
-    <!-- Landing Section -->
-    <section class="min-h-[70vh] md:h-[70vh] flex items-center justify-center pt-12 md:pt-16 pb-8 md:pb-0">
-      <div class="flex flex-col md:flex-row items-center gap-8 md:gap-12 max-w-5xl w-full">
-        <div class="w-40 md:w-1/3 flex-shrink-0">
-          <div class="headshot-glow">
-            <img
-              src={publicPath('headshot.webp')}
-              alt="Headshot"
-              class="rounded-full w-full shadow-2xl"
-            />
+<Layout title="Veikko Kurki – Hardware & Software Engineer">
+  <main class="page">
+    <!-- Intro: about on the left, experience on the right -->
+    <section class="intro">
+      <div class="surface hello">
+        <img src={publicPath('headshot.webp')} alt="Veikko Kurki" class="headshot" />
+        <div>
+          <h1 class="font-display">Veikko Kurki</h1>
+          <p class="bio">
+            I design and build across disciplines: circuits, software, and mechanical systems.
+            From PCBs and firmware to backend software, I've spent ten years learning how
+            things work and how to ship manufacturable products.
+          </p>
+          <p class="school font-display">New York University, BSc. Computer Science</p>
+          <div class="links">
+            <a href="mailto:vk2234@nyu.edu">vk2234@nyu.edu</a>
+            <span>•</span>
+            <a href="https://www.linkedin.com/in/veikko-kurki-041b3b222/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <span>•</span>
+            <a href={publicPath('Veikko_Kurki_Resume.pdf')} target="_blank" rel="noopener noreferrer">Resume</a>
           </div>
         </div>
-        <div class="w-full md:w-2/3 space-y-4 md:space-y-6 md:pl-4 text-center md:text-left">
-          <div class="blur-glass inline-block px-4 py-1/2">
-            <h1
-              class="text-4xl md:text-6xl font-bold font-display"
-            >
-              Veikko Kurki
-            </h1>
-          </div>
-          <div class="blur-glass inline-block px-4 py-1/2 text-left">
-            <p class="text-base md:text-xl leading-relaxed text-gray-300 md:text-justify">
-              I design and build products across disciplines. Whether it's designing circuits, 
-              writing code, or engineering mechanical systems, I've spent ten years learning how things work and how to build them better.
-              Explore my most relevant projects below.
-            </p>
-          </div>
-          <div class="blur-glass inline-block px-4 py-1/2">
-            <p class="text-base md:text-lg font-display" style="color:rgb(155, 101, 226);">
-              New York University, BSc. Computer Science
-            </p>
-          </div>
-          <div class="blur-glass inline-block px-4 py-1/2">
-            <div class="flex justify-center md:justify-start gap-4 text-base md:text-lg text-gray-400">
-              <a href="mailto:vk2234@nyu.edu" class="hover:text-gray-300 transition-colors">
-                vk2234@nyu.edu
-              </a>
-              <span>•</span>
-              <a href="https://www.linkedin.com/in/veikko-kurki-041b3b222/" target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 transition-colors">
-                LinkedIn
-              </a>
-              <span>•</span>
-              <a href={publicPath('Veikko_Kurki_Resume.pdf')} target="_blank" rel="noopener noreferrer" class="hover:text-gray-300 transition-colors">
-                Resume
-              </a>
-            </div>
-          </div>
+      </div>
+
+      <div class="surface experience">
+        <h2 class="font-display">Experience</h2>
+        <div class="job">
+          <div class="company"><span class="co-name"><span class="logo-box"><img src={publicPath('logos/nyu-fsae.webp')} alt="" class="logo logo-nyu-fsae" /></span><span class="font-display">NYU Formula SAE</span></span></div>
+          <div class="role">Electrical Systems Director<span class="muted">April 2026 – Present</span></div>
+          <div class="role">Embedded Systems Co-Lead<span class="muted">January 2026 – April 2026</span></div>
+          <div class="role">Embedded Systems Engineer<span class="muted">September 2025 – January 2026</span></div>
+        </div>
+        <div class="job">
+          <div class="company"><span class="co-name"><span class="logo-box"><img src={publicPath('logos/tesla.webp')} alt="" class="logo logo-tesla" /></span><span class="font-display">Tesla Inc.</span></span><span class="muted">Sparks, NV</span></div>
+          <div class="role">Software Engineer Intern<span class="muted">May 2026 – August 2026</span></div>
+        </div>
+        <div class="job">
+          <div class="company"><span class="co-name"><span class="logo-box"><img src={publicPath('logos/omniframe.webp')} alt="" class="logo logo-omniframe" /></span><span class="font-display">Omniframe, Inc</span></span><span class="muted">New York, NY</span></div>
+          <div class="role">Founder<span class="muted">September 2023 – April 2025</span></div>
         </div>
       </div>
     </section>
 
-    <!-- Experience Section -->
-    <section class="pb-10 md:pb-14">
-      <div class="max-w-3xl mx-auto space-y-3">
-        <div class="blur-glass relative z-10 inline-block px-4 py-1/2">
-          <h2 class="text-xl md:text-2xl font-bold font-display">Experience</h2>
-        </div>
-        <div class="blur-glass px-4 py-3 space-y-2.5 text-sm md:text-base text-gray-300">
-          <div class="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline">
-            <span class="font-display text-base md:text-lg text-gray-100">Tesla Inc.</span>
-            <span class="text-gray-400">Software Engineer Intern</span>
-            <span class="text-right text-gray-400 whitespace-nowrap">May 2026 – August 2026</span>
-            <span></span>
-            <span></span>
-            <span class="text-right text-gray-400">Sparks, NV</span>
-          </div>
-
-          <div class="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline">
-            <span class="font-display text-base md:text-lg text-gray-100">NYU Formula SAE</span>
-            <span class="text-gray-400">Electrical Systems Director</span>
-            <span class="text-right text-gray-400 whitespace-nowrap">April 2026 – Present</span>
-            <span></span>
-            <span class="text-gray-400">Embedded Systems Co-Lead</span>
-            <span class="text-right text-gray-400 whitespace-nowrap">January 2026 – April 2026</span>
-            <span></span>
-            <span class="text-gray-400">Embedded Systems Engineer</span>
-            <span class="text-right text-gray-400 whitespace-nowrap">September 2025 – January 2026</span>
-            <span></span>
-            <span></span>
-          </div>
-
-          <div class="grid grid-cols-[auto_1fr_auto] gap-x-3 items-baseline">
-            <span class="font-display text-base md:text-lg text-gray-100">Omniframe, Inc</span>
-            <span class="text-gray-400">Founder</span>
-            <span class="text-right text-gray-400 whitespace-nowrap">September 2023 – April 2025</span>
-            <span></span>
-            <span></span>
-            <span class="text-right text-gray-400">New York, NY</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Projects Section -->
-    <section class="pt-4 pb-20">
-      <div class="grid grid-cols-2 md:flex md:flex-wrap justify-center gap-2 md:gap-4 mb-8 md:mb-16 px-2 max-w-sm md:max-w-none mx-auto">
+    <!-- Projects -->
+    <section class="projects">
+      <div class="filters">
         <FilterButton category="all" label="All" />
         <FilterButton category="hardware" label="Electrical Systems" />
         <FilterButton category="pcbs" label="PCBs" />
@@ -110,61 +73,299 @@ import { projects, publicPath } from '../config/projects';
         <FilterButton category="mechanical" label="Mechanical" />
       </div>
 
-      <div id="projects-container">
+      <div id="projects-container" class="bento" data-filter-order={JSON.stringify(filterOrder)}>
         {
           projects.map((project) => (
-                <ProjectCard
-                  title={project.title}
-                  description={project.description}
-                  image={project.image}
-                  images={project.images}
-                  category={project.category}
-                  skills={project.skills}
-                  projectType={project.projectType}
-                  year={project.year}
-                  video={project.video}
-                  inProgress={project.inProgress}
-                  slug={project.slug}
-                />
+            <ProjectCard
+              title={project.title}
+              description={project.description}
+              image={project.image}
+              images={project.images}
+              category={project.category}
+              skills={project.skills}
+              projectType={project.projectType}
+              year={project.year}
+              video={project.video}
+              inProgress={project.inProgress}
+              slug={project.slug}
+              onlyInFilter={project.onlyInFilter}
+            />
           ))
         }
       </div>
     </section>
   </main>
 
+  <style>
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 56px clamp(16px, 3vw, 40px) 80px;
+    }
+
+    /* Shared card surface (same recipe as ProjectCard) */
+    .surface {
+      background: var(--color-bg-dark);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      box-shadow:
+        inset 0 0 14px rgba(200, 200, 200, 0.07),
+        0 1px 4px rgba(0, 0, 0, 0.18),
+        0 6px 18px rgba(0, 0, 0, 0.25),
+        0 20px 44px -12px rgba(0, 0, 0, 0.4);
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+
+    .hello {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      padding: 32px;
+    }
+
+    .headshot {
+      width: 168px;
+      height: 168px;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      object-fit: cover;
+    }
+
+    h1 {
+      font-size: 2.3rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .bio {
+      margin-top: 10px;
+      color: var(--color-text-secondary);
+    }
+
+    .school {
+      margin-top: 10px;
+      color: var(--color-software);
+    }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      color: #9ca3af;
+    }
+
+    .links a {
+      transition: color 0.2s ease;
+    }
+
+    .links a:hover {
+      color: #d1d5db;
+    }
+
+    .experience {
+      padding: 28px 30px;
+    }
+
+    .experience h2 {
+      margin-bottom: 14px;
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .job + .job {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .company,
+    .role {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .co-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-box {
+      flex: none;
+      width: 30px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-omniframe {
+      border-radius: 4px;
+    }
+
+    .company .font-display {
+      font-size: 1.05rem;
+      color: #f3f4f6;
+    }
+
+    .role {
+      margin-top: 3px;
+      font-size: 0.9rem;
+      color: var(--color-text-secondary);
+    }
+
+    .muted {
+      font-size: 0.82rem;
+      color: #6d6c74;
+      white-space: nowrap;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      padding: 32px 0 24px;
+    }
+
+    /* Masonry: once the script runs, rows are 1px tall and each card spans exactly its own
+       height + the gap, so cards never stretch to match their neighbors. Without JS it
+       falls back to a plain grid. */
+    .bento {
+      --gap: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-flow: row dense;
+      gap: var(--gap);
+    }
+
+    .bento.is-masonry {
+      grid-auto-rows: 1px;
+      row-gap: 0;
+    }
+
+    @media (max-width: 1200px) {
+      .bento {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .intro {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 800px) {
+      .bento {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        padding-top: 32px;
+      }
+
+      .hello {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+        padding: 26px;
+      }
+
+      .headshot {
+        width: 136px;
+        height: 136px;
+      }
+
+      .experience {
+        padding: 24px;
+      }
+
+      .company,
+      .role {
+        flex-wrap: wrap;
+      }
+
+      .bento {
+        --gap: 18px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // Filter functionality
       const filterButtons = document.querySelectorAll('.filter-btn');
-      const projectCards = document.querySelectorAll('.project-card');
-      const container = document.getElementById('projects-container');
+      const projectCards = Array.from(document.querySelectorAll('.project-card')) as HTMLElement[];
+      const grid = document.getElementById('projects-container') as HTMLElement;
+
+      // Masonry: give each card a row span equal to its natural height + the gap
+      const layout = () => {
+        grid.classList.add('is-masonry');
+        const gap = parseFloat(getComputedStyle(grid).getPropertyValue('--gap')) || 0;
+        projectCards.forEach((card) => {
+          if (card.classList.contains('hidden')) return;
+          card.style.gridRowEnd = `span ${Math.ceil(card.getBoundingClientRect().height + gap)}`;
+        });
+      };
+
+      const filterOrder: Record<string, string[]> = JSON.parse(grid.dataset.filterOrder ?? '{}');
+      const defaultOrder = projectCards.slice();
+      const orderFor = (category: string) => {
+        const listed = filterOrder[category] ?? [];
+        const rank = (card: HTMLElement) => {
+          const i = listed.indexOf(card.id);
+          return i === -1 ? listed.length + defaultOrder.indexOf(card) : i;
+        };
+        return defaultOrder.slice().sort((a, b) => rank(a) - rank(b));
+      };
+
+      layout();
+      document.fonts?.ready.then(layout);
+
+      // Re-lay out when the grid's width changes (ignore height changes we cause ourselves)
+      let lastWidth = grid.clientWidth;
+      new ResizeObserver(() => {
+        if (grid.clientWidth === lastWidth) return;
+        lastWidth = grid.clientWidth;
+        layout();
+      }).observe(grid);
 
       // Set 'All' as active by default
-      const allButton = document.querySelector('[data-category="all"]');
-      allButton?.classList.add('active');
+      document.querySelector('[data-category="all"]')?.classList.add('active');
 
       filterButtons.forEach((button) => {
         button.addEventListener('click', () => {
-          const category = button.getAttribute('data-category');
+          const category = button.getAttribute('data-category') ?? '';
 
-          // Update active state
           filterButtons.forEach((btn) => btn.classList.remove('active'));
           button.classList.add('active');
 
-          // Preserve projects.ts order (chronological); only show/hide by category
-          const cardsArray = Array.from(projectCards).map((card) => ({
-            element: card,
-            shouldShow: category === 'all' || (card.getAttribute('data-categories')?.split(',') || []).includes(category ?? ''),
-          }));
-
-          cardsArray.forEach(({ element, shouldShow }) => {
-            if (shouldShow) {
-              element.classList.remove('hidden');
-              container?.appendChild(element);
-            } else {
-              element.classList.add('hidden');
-            }
+          // Keep projects.ts order; only show/hide by category
+          projectCards.forEach((card) => {
+            const cats = card.getAttribute('data-categories')?.split(',') ?? [];
+            const onlyIn = card.getAttribute('data-only-in');
+            const matches = category === 'all' || cats.includes(category);
+            card.classList.toggle('hidden', !matches || (onlyIn !== null && onlyIn !== category));
           });
+
+          orderFor(category).forEach((card) => grid.appendChild(card));
+          layout();
         });
       });
 
@@ -172,8 +373,7 @@ import { projects, publicPath } from '../config/projects';
       const hash = window.location.hash.substring(1);
       if (hash) {
         setTimeout(() => {
-          const targetCard = document.getElementById(hash);
-          targetCard?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 100);
       }
     });

@@ -9,9 +9,10 @@ interface Props {
   images: ImageItem[];
   cols?: 2 | 3;
   imageClass?: string;
+  imageStyle?: string;
 }
 
-const { images, cols = 2, imageClass = '' } = Astro.props;
+const { images, cols = 2, imageClass = '', imageStyle } = Astro.props;
 const gridClass = cols === 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2';
 ---
 
@@ -22,6 +23,7 @@ const gridClass = cols === 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:gr
         src={img.src}
         alt={img.alt || ''}
         class={`rounded-2xl w-full ${imageClass}`}
+        style={imageStyle}
       />
       {img.caption && (
         <p class="text-sm text-gray-400 text-center">{img.caption}</p>

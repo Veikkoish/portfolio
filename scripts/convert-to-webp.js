@@ -18,6 +18,7 @@ const PROJECT_FOLDERS = [
   'Vitrail',
   'Verify',
   'PCU',
+  'editday-app',
 ];
 
 async function isDirectory(path) {
